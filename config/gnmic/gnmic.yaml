@@ -1,0 +1,91 @@
+---
+
+timeout: 30s
+encoding: proto
+
+tls-ca: /tls/noc-ca-chain.cert.pem
+tls-cert: /tls/gnmic.radlab.net.cert.pem
+tls-key: /tls/gnmic.radlab.net.key.pem
+
+targets:
+  fgvm36:
+    address: 192.168.3.36:9339
+    tls-server-name: fgvm36.radlab.net
+    subscriptions:
+      - port1-state
+      - port2-state
+      - port3-state
+      - cpu-state
+      - mem-state
+      - fos-state
+      - hostname
+    outputs:
+      - prometheus
+
+subscriptions:
+  port1-state:
+    paths:
+      - /interfaces/interface[name=port1]/state
+    mode: stream
+    stream-mode: sample
+    sample-interval: 10s
+    encoding: proto
+
+  port2-state:
+    paths:
+      - /interfaces/interface[name=port2]/state
+    mode: stream
+    stream-mode: sample
+    sample-interval: 10s
+    encoding: proto
+
+  port3-state:
+    paths:
+      - /interfaces/interface[name=port3]/state
+    mode: stream
+    stream-mode: sample
+    sample-interval: 10s
+    encoding: proto
+
+  cpu-state:
+    paths:
+       - /system/cpus/cpu[index=ALL]/state/total/avg
+       - /system/cpus/cpu[index=ALL]/state/total/instant
+       - /system/cpus/cpu[index=0]/state/total/avg
+       - /system/cpus/cpu[index=0]/state/total/instant
+       - /system/cpus/cpu[index=1]/state/total/instant
+    mode: stream
+    stream-mode: sample
+    sample-interval: 5s
+    encoding: proto
+
+  fos-state:
+    paths:
+      - /components/component[name=FortiOS]/state/firmware-version
+      - /components/component[name=FortiOS]/state/name
+    mode: stream
+    stream-mode: sample
+    sample-interval: 10s
+    encoding: proto
+
+  mem-state:
+    paths:
+       - /system/memory/state
+    mode: stream
+    stream-mode: sample
+    sample-interval: 10s
+    encoding: proto
+
+  hostname:
+    paths:
+       - /system/state/hostname
+    mode: stream
+    stream-mode: sample
+    sample-interval: 10s
+    encoding: proto
+
+outputs:
+  prometheus:
+    type: prometheus
+    listen: 0.0.0.0:9804
+    strings-as-labels: true
