@@ -12,3 +12,98 @@ scrape_configs:
     static_configs:
       - targets:
           - 192.168.3.12:9100
+
+  - job_name: gnmic
+    scrape_interval: 10s
+    static_configs:
+      - targets:
+          - gnmic:9804
+
+  - job_name: snmp-fortigate-vm
+    metrics_path: /snmp
+    params:
+      auth: [radlab_v2]
+      module: [fortigate_vm]
+
+    static_configs:
+      - targets:
+          - 192.168.3.36
+        labels:
+          device: fgvm36
+          model: FortiGate-VM
+
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: snmp-exporter:9116
+
+  - job_name: snmp-fortigate-hardware
+    metrics_path: /snmp
+    params:
+      auth: [radlab_v2]
+      module: [fortigate_100f]
+
+    static_configs:
+      - targets:
+          - 192.168.3.2
+        labels:
+          device: fgat02
+          model: FortiGate-100F
+
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: snmp-exporter:9116
+
+  - job_name: snmp-monigear
+    scrape_interval: 30s
+    metrics_path: /snmp
+
+    params:
+      auth: [monigear_v2]
+      module: [monigear_nvoc]
+
+    static_configs:
+      - targets:
+          - 192.168.4.21
+        labels:
+          site: mountain
+          device: mn-nvoc-01
+          model: MN-NVOC
+
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+
+      - source_labels: [__param_target]
+        target_label: instance
+
+      - target_label: __address__
+        replacement: snmp-exporter:9116
+
+    metric_relabel_configs:
+      - source_labels: [__name__, aio_index]
+        regex: 'monigear_aio_value;1'
+        target_label: __name__
+        replacement: monigear_co2_ppm
+
+      - source_labels: [__name__, aio_index]
+        regex: 'monigear_aio_value;2'
+        target_label: __name__
+        replacement: monigear_temperature_fahrenheit
+
+      - source_labels: [__name__, aio_index]
+        regex: 'monigear_aio_value;3'
+        target_label: __name__
+        replacement: monigear_humidity_percent
+
+      - source_labels: [__name__, aio_index]
+        regex: 'monigear_aio_value;4'
+        target_label: __name__
+        replacement: monigear_tvoc_ppb

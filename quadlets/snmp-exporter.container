@@ -1,0 +1,23 @@
+[Unit]
+Description=Prometheus SNMP Exporter
+After=network-online.target noc-network.service
+Wants=network-online.target
+Requires=noc-network.service
+
+[Container]
+Image=quay.io/prometheus/snmp-exporter:v0.30.1
+ContainerName=snmp-exporter
+Network=noc.network
+
+Volume=/etc/noc/snmp-exporter/snmp.yml:/etc/snmp_exporter/snmp.yml:ro,Z
+Volume=/etc/noc/snmp-exporter/monigear.yml:/etc/snmp_exporter/monigear.yml:ro,Z
+Volume=/etc/noc/snmp-exporter/monigear-auth.yml:/etc/snmp_exporter/monigear-auth.yml:ro,Z
+
+Exec=--config.file=/etc/snmp_exporter/snmp.yml --config.file=/etc/snmp_exporter/monigear.yml --config.file=/etc/snmp_exporter/monigear-auth.yml
+
+[Service]
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
